@@ -7,6 +7,7 @@ import base64
 import gzip
 import json
 import sys
+import zlib
 from pathlib import Path
 
 from . import dados, metricas
@@ -61,9 +62,23 @@ def _zeroshot(args: argparse.Namespace) -> int:
 
 def _importar_colab(args: argparse.Namespace) -> int:
     """Lê a linha INICIO...FIM impressa pelo notebook e grava resultados/<abordagem>.json."""
-    texto = Path(args.arquivo).read_text(encoding="utf-8") if args.arquivo else sys.stdin.read()
+    if args.arquivo and not Path(args.arquivo).is_file():
+        print(f"Arquivo não encontrado: {args.arquivo}", file=sys.stderr)
+        return 2
+    try:
+        texto = Path(args.arquivo).read_text(encoding="utf-8") if args.arquivo else sys.stdin.read()
+    except UnicodeDecodeError:
+        print(f"{args.arquivo} não está em UTF-8; salve a saída do notebook como UTF-8.", file=sys.stderr)
+        return 2
+    if "INICIO" not in texto or "FIM" not in texto.split("INICIO", 1)[1]:
+        print("Não achei a linha INICIO...FIM do notebook; copie a saída inteira da última célula.", file=sys.stderr)
+        return 2
     carga = texto.split("INICIO", 1)[1].split("FIM", 1)[0].strip()
-    resultados = json.loads(gzip.decompress(base64.b64decode(carga)))
+    try:
+        resultados = json.loads(gzip.decompress(base64.b64decode(carga)))
+    except (ValueError, OSError, EOFError, zlib.error):
+        print("O conteúdo entre INICIO e FIM está truncado ou corrompido; copie de novo.", file=sys.stderr)
+        return 2
     _, teste, _ = _teste_e_rotulos()
     verdade = [e.rotulo for e in teste]
     for chave, r in resultados.items():

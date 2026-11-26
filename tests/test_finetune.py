@@ -75,3 +75,26 @@ def test_importar_resultado_do_colab(tmp_path, monkeypatch):
     assert main(["--pasta", str(tmp_path), "importar-colab", str(tmp_path / "saida.txt")]) == 0
     salvo = json.loads((tmp_path / "bertimbau.json").read_text(encoding="utf-8"))
     assert round(salvo["acuracia"], 4) == round(5 / 6, 4)  # recalculado aqui, não confiando no número do Colab
+
+
+def test_importar_colab_com_entrada_ruim_da_erro_claro(tmp_path, capsys):
+    pasta = ["--pasta", str(tmp_path), "importar-colab"]
+    assert main([*pasta, str(tmp_path / "nao-existe.txt")]) == 2
+    assert "Arquivo não encontrado" in capsys.readouterr().err
+    sem_marca = tmp_path / "sem.txt"
+    sem_marca.write_text("só lixo do notebook", encoding="utf-8")
+    assert main([*pasta, str(sem_marca)]) == 2
+    assert "INICIO...FIM" in capsys.readouterr().err
+    sem_fim = tmp_path / "semfim.txt"
+    sem_fim.write_text("INICIOabc", encoding="utf-8")
+    assert main([*pasta, str(sem_fim)]) == 2
+    assert "INICIO...FIM" in capsys.readouterr().err
+    for carga in ("###", base64.b64encode(b"nao e gzip").decode(), base64.b64encode(gzip.compress(b"{x")).decode()):
+        arq = tmp_path / "ruim.txt"
+        arq.write_text(f"INICIO{carga}FIM", encoding="utf-8")
+        assert main([*pasta, str(arq)]) == 2
+        assert "truncado ou corrompido" in capsys.readouterr().err
+    latin = tmp_path / "latin.txt"
+    latin.write_bytes("INICIO café FIM".encode("latin-1"))
+    assert main([*pasta, str(latin)]) == 2
+    assert "UTF-8" in capsys.readouterr().err
