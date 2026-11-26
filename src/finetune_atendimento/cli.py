@@ -92,8 +92,20 @@ def _importar_colab(args: argparse.Namespace) -> int:
 def _relatorio(args: argparse.Namespace) -> int:
     from . import relatorio
 
+    if Path(args.html).is_dir():
+        print(f"--html precisa ser um arquivo .html, mas {args.html} é uma pasta.", file=sys.stderr)
+        return 2
+    if not Path(args.pasta).is_dir():
+        print(f"Pasta de resultados não encontrada: {args.pasta}", file=sys.stderr)
+        return 2
     _, teste, _ = _teste_e_rotulos()
-    execucoes = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(Path(args.pasta).glob("*.json"))]
+    execucoes = []
+    for p in sorted(Path(args.pasta).glob("*.json")):
+        try:
+            execucoes.append(json.loads(p.read_text(encoding="utf-8")))
+        except ValueError:
+            print(f"{p} não é um JSON válido; apague ou refaça esse resultado.", file=sys.stderr)
+            return 2
     Path(args.html).parent.mkdir(parents=True, exist_ok=True)
     Path(args.html).write_text(relatorio.gerar(execucoes, teste), encoding="utf-8")
     print(f"Relatório com {len(execucoes)} abordagens salvo em {args.html}")

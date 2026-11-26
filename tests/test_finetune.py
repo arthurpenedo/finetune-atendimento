@@ -98,3 +98,17 @@ def test_importar_colab_com_entrada_ruim_da_erro_claro(tmp_path, capsys):
     latin.write_bytes("INICIO café FIM".encode("latin-1"))
     assert main([*pasta, str(latin)]) == 2
     assert "UTF-8" in capsys.readouterr().err
+
+
+def test_relatorio_com_pasta_ausente_html_em_pasta_ou_json_ruim_da_erro_claro(tmp_path, capsys, monkeypatch):
+    from finetune_atendimento import cli
+
+    monkeypatch.setattr(cli, "_teste_e_rotulos", lambda: (TESTE, TESTE, ["a", "b", "c"]))
+    assert main(["--pasta", str(tmp_path / "nada"), "relatorio", "--html", str(tmp_path / "r.html")]) == 2
+    assert "Pasta de resultados não encontrada" in capsys.readouterr().err
+    assert main(["--pasta", str(tmp_path), "relatorio", "--html", str(tmp_path)]) == 2
+    assert "é uma pasta" in capsys.readouterr().err
+    (tmp_path / "quebrado.json").write_text("{nao eh json", encoding="utf-8")
+    assert main(["--pasta", str(tmp_path), "relatorio", "--html", str(tmp_path / "r.html")]) == 2
+    assert "quebrado.json não é um JSON válido" in capsys.readouterr().err
+    assert not (tmp_path / "r.html").exists()
