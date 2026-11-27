@@ -112,3 +112,10 @@ def test_relatorio_com_pasta_ausente_html_em_pasta_ou_json_ruim_da_erro_claro(tm
     assert main(["--pasta", str(tmp_path), "relatorio", "--html", str(tmp_path / "r.html")]) == 2
     assert "quebrado.json não é um JSON válido" in capsys.readouterr().err
     assert not (tmp_path / "r.html").exists()
+
+
+@pytest.mark.parametrize("valor", ["0", "-3"])
+def test_zeroshot_por_classe_menor_que_um_da_erro_claro(valor, tmp_path, capsys):
+    assert main(["--pasta", str(tmp_path), "zeroshot", "--por-classe", valor]) == 2
+    assert "--por-classe precisa ser 1 ou mais" in capsys.readouterr().err
+    assert not list(tmp_path.iterdir())

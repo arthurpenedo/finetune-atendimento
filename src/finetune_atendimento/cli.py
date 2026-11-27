@@ -47,6 +47,9 @@ def _embeddings(args: argparse.Namespace) -> int:
 def _zeroshot(args: argparse.Namespace) -> int:
     from . import zeroshot
 
+    if args.por_classe < 1:
+        print("--por-classe precisa ser 1 ou mais.", file=sys.stderr)
+        return 2
     _, teste, rotulos = _teste_e_rotulos()
     indices = zeroshot.amostra_estratificada(teste, args.por_classe)
     prev, extras = zeroshot.rodar(teste, rotulos, indices, args.modelo, args.url,
