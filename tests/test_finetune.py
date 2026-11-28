@@ -111,6 +111,13 @@ def test_relatorio_com_pasta_ausente_html_em_pasta_ou_json_ruim_da_erro_claro(tm
     (tmp_path / "quebrado.json").write_text("{nao eh json", encoding="utf-8")
     assert main(["--pasta", str(tmp_path), "relatorio", "--html", str(tmp_path / "r.html")]) == 2
     assert "quebrado.json não é um JSON válido" in capsys.readouterr().err
+    (tmp_path / "quebrado.json").write_text("[" * 5000, encoding="utf-8")
+    assert main(["--pasta", str(tmp_path), "relatorio", "--html", str(tmp_path / "r.html")]) == 2
+    assert "quebrado.json não é um JSON válido" in capsys.readouterr().err
+    for conteudo in ("{}", "[1]"):  # JSON válido, mas não é um resultado salvo: antes dava KeyError/TypeError
+        (tmp_path / "quebrado.json").write_text(conteudo, encoding="utf-8")
+        assert main(["--pasta", str(tmp_path), "relatorio", "--html", str(tmp_path / "r.html")]) == 2
+        assert "falta `abordagem`" in capsys.readouterr().err
     assert not (tmp_path / "r.html").exists()
 
 

@@ -105,10 +105,15 @@ def _relatorio(args: argparse.Namespace) -> int:
     execucoes = []
     for p in sorted(Path(args.pasta).glob("*.json")):
         try:
-            execucoes.append(json.loads(p.read_text(encoding="utf-8")))
-        except ValueError:
+            execucao = json.loads(p.read_text(encoding="utf-8"))
+        except (ValueError, RecursionError):
             print(f"{p} não é um JSON válido; apague ou refaça esse resultado.", file=sys.stderr)
             return 2
+        if not isinstance(execucao, dict) or "abordagem" not in execucao:
+            print(f"{p} não é um resultado salvo por este projeto (falta `abordagem`); apague ou refaça.",
+                  file=sys.stderr)
+            return 2
+        execucoes.append(execucao)
     Path(args.html).parent.mkdir(parents=True, exist_ok=True)
     Path(args.html).write_text(relatorio.gerar(execucoes, teste), encoding="utf-8")
     print(f"Relatório com {len(execucoes)} abordagens salvo em {args.html}")
