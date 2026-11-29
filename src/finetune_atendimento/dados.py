@@ -28,7 +28,7 @@ def baixar(pasta: Path = PASTA) -> None:
 def carregar(parte: str, pasta: Path = PASTA) -> list[Exemplo]:
     """parte: 'train' ou 'test'. Baixa na primeira vez."""
     baixar(pasta)
-    with open(pasta / f"{parte}.csv", encoding="utf-8", newline="") as f:
+    with (pasta / f"{parte}.csv").open(encoding="utf-8", newline="") as f:
         linhas = csv.DictReader(f)
         # o test.csv publicado termina com 2 linhas em branco; sem elas, são as 3.080 frases do BANKING77 original
         return [Exemplo(lin["frase"].strip(), lin["rotulo"].strip()) for lin in linhas
