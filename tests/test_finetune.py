@@ -100,6 +100,21 @@ def test_importar_colab_com_carga_de_formato_errado_da_erro_claro(tmp_path, caps
         assert "`previsoes` de 6 itens" in capsys.readouterr().err
 
 
+def test_importar_colab_recusa_nome_com_caminho_e_previsoes_que_nao_sao_texto(tmp_path, capsys, monkeypatch):
+    from finetune_atendimento import cli
+
+    monkeypatch.setattr(cli, "_teste_e_rotulos", lambda: (TESTE, TESTE, ["a", "b", "c"]))
+    pasta = tmp_path / "res"
+    for chave, previsoes, trecho in (("../fora", ["a"] * 6, "Nome de abordagem inválido"),
+                                     ("ok", [1, 2, 3, 4, 5, 6], "devem ser textos")):
+        carga = {chave: {"abordagem": "x", "previsoes": previsoes}}
+        linha = "INICIO" + base64.b64encode(gzip.compress(json.dumps(carga).encode())).decode() + "FIM"
+        (tmp_path / "saida.txt").write_text(linha, encoding="utf-8")
+        assert main(["--pasta", str(pasta), "importar-colab", str(tmp_path / "saida.txt")]) == 2
+        assert trecho in capsys.readouterr().err
+    assert not (tmp_path / "fora.json").exists() and not pasta.exists()
+
+
 def test_importar_colab_com_entrada_ruim_da_erro_claro(tmp_path, capsys):
     pasta = ["--pasta", str(tmp_path), "importar-colab"]
     assert main([*pasta, str(tmp_path / "nao-existe.txt")]) == 2

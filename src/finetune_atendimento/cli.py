@@ -91,6 +91,13 @@ def _importar_colab(args: argparse.Namespace) -> int:
               f"de {len(verdade)} itens (o tamanho do conjunto de teste); rode o notebook de novo.", file=sys.stderr)
         return 2
     for chave, r in resultados.items():
+        if chave not in ARQUIVOS and Path(chave).name != chave:  # "../x" gravaria fora da pasta de resultados
+            print(f"Nome de abordagem inválido na carga do notebook: {chave!r}", file=sys.stderr)
+            return 2
+        if not all(isinstance(x, str) for x in r["previsoes"]):
+            print(f"As `previsoes` de {chave!r} devem ser textos (os rótulos); rode o notebook de novo.", file=sys.stderr)
+            return 2
+    for chave, r in resultados.items():
         completo = {**r, **metricas.avaliar(verdade, r["previsoes"])}  # recalcula aqui, com o mesmo código
         destino = Path(args.pasta) / ARQUIVOS.get(chave, f"{chave}.json")
         destino.parent.mkdir(parents=True, exist_ok=True)  # `--pasta` ainda não criada
