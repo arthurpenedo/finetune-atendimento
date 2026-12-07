@@ -77,6 +77,18 @@ def test_importar_resultado_do_colab(tmp_path, monkeypatch):
     assert round(salvo["acuracia"], 4) == round(5 / 6, 4)  # recalculado aqui, não confiando no número do Colab
 
 
+def test_importar_colab_cria_a_pasta_de_resultados_ausente(tmp_path, monkeypatch):
+    from finetune_atendimento import cli
+
+    monkeypatch.setattr(cli, "_teste_e_rotulos", lambda: (TESTE, TESTE, ["a", "b", "c"]))
+    carga = {"bertimbau": {"abordagem": "BERTimbau ajustado", "previsoes": ["a", "a", "b", "b", "c", "c"]}}
+    linha = "INICIO" + base64.b64encode(gzip.compress(json.dumps(carga).encode())).decode() + "FIM"
+    (tmp_path / "saida.txt").write_text(linha, encoding="utf-8")
+    nova = tmp_path / "ainda" / "nao" / "existe"
+    assert main(["--pasta", str(nova), "importar-colab", str(tmp_path / "saida.txt")]) == 0
+    assert (nova / "bertimbau.json").is_file()
+
+
 def test_importar_colab_com_entrada_ruim_da_erro_claro(tmp_path, capsys):
     pasta = ["--pasta", str(tmp_path), "importar-colab"]
     assert main([*pasta, str(tmp_path / "nao-existe.txt")]) == 2

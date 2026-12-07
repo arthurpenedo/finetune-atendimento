@@ -87,6 +87,7 @@ def _importar_colab(args: argparse.Namespace) -> int:
     for chave, r in resultados.items():
         completo = {**r, **metricas.avaliar(verdade, r["previsoes"])}  # recalcula aqui, com o mesmo código
         destino = Path(args.pasta) / ARQUIVOS.get(chave, f"{chave}.json")
+        destino.parent.mkdir(parents=True, exist_ok=True)  # `--pasta` ainda não criada
         destino.write_text(json.dumps(completo, ensure_ascii=False, indent=1), encoding="utf-8")
         print(f"{chave}: acurácia {completo['acuracia']:.4f} · F1 macro {completo['f1_macro']:.4f} -> {destino}")
     return 0
