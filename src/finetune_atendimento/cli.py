@@ -116,8 +116,10 @@ def _relatorio(args: argparse.Namespace) -> int:
         except (ValueError, RecursionError):
             print(f"{p} não é um JSON válido; apague ou refaça esse resultado.", file=sys.stderr)
             return 2
-        if not isinstance(execucao, dict) or "abordagem" not in execucao:
-            print(f"{p} não é um resultado salvo por este projeto (falta `abordagem`); apague ou refaça.",
+        faltam = [c for c in ("abordagem", "f1_macro", "ms_por_exemplo", "previsoes")
+                  if not isinstance(execucao, dict) or c not in execucao]
+        if faltam:
+            print(f"{p} não é um resultado salvo por este projeto (falta `{'`, `'.join(faltam)}`); apague ou refaça.",
                   file=sys.stderr)
             return 2
         execucoes.append(execucao)

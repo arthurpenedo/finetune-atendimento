@@ -141,6 +141,10 @@ def test_relatorio_com_pasta_ausente_html_em_pasta_ou_json_ruim_da_erro_claro(tm
         (tmp_path / "quebrado.json").write_text(conteudo, encoding="utf-8")
         assert main(["--pasta", str(tmp_path), "relatorio", "--html", str(tmp_path / "r.html")]) == 2
         assert "falta `abordagem`" in capsys.readouterr().err
+    (tmp_path / "quebrado.json").unlink()
+    (tmp_path / "x.json").write_text(json.dumps({"abordagem": "x"}), encoding="utf-8")  # só o nome, sem métricas
+    assert main(["--pasta", str(tmp_path), "relatorio", "--html", str(tmp_path / "r.html")]) == 2
+    assert "`f1_macro`, `ms_por_exemplo`, `previsoes`" in capsys.readouterr().err
     assert not (tmp_path / "r.html").exists()
 
 
