@@ -89,6 +89,17 @@ def test_importar_colab_cria_a_pasta_de_resultados_ausente(tmp_path, monkeypatch
     assert (nova / "bertimbau.json").is_file()
 
 
+def test_importar_colab_com_carga_de_formato_errado_da_erro_claro(tmp_path, capsys, monkeypatch):
+    from finetune_atendimento import cli
+
+    monkeypatch.setattr(cli, "_teste_e_rotulos", lambda: (TESTE, TESTE, ["a", "b", "c"]))
+    for carga in ([1, 2], {"x": 5}, {"x": {"abordagem": "sem previsões"}}, {"x": {"previsoes": ["a"]}}):
+        linha = "INICIO" + base64.b64encode(gzip.compress(json.dumps(carga).encode())).decode() + "FIM"
+        (tmp_path / "saida.txt").write_text(linha, encoding="utf-8")
+        assert main(["--pasta", str(tmp_path), "importar-colab", str(tmp_path / "saida.txt")]) == 2
+        assert "`previsoes` de 6 itens" in capsys.readouterr().err
+
+
 def test_importar_colab_com_entrada_ruim_da_erro_claro(tmp_path, capsys):
     pasta = ["--pasta", str(tmp_path), "importar-colab"]
     assert main([*pasta, str(tmp_path / "nao-existe.txt")]) == 2

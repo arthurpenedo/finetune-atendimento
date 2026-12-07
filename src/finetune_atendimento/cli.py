@@ -84,6 +84,12 @@ def _importar_colab(args: argparse.Namespace) -> int:
         return 2
     _, teste, _ = _teste_e_rotulos()
     verdade = [e.rotulo for e in teste]
+    if not isinstance(resultados, dict) or not all(
+            isinstance(r, dict) and isinstance(r.get("previsoes"), list) and len(r["previsoes"]) == len(verdade)
+            for r in resultados.values()):
+        print(f"A carga do notebook precisa ser um dicionário de abordagens, cada uma com `previsoes` "
+              f"de {len(verdade)} itens (o tamanho do conjunto de teste); rode o notebook de novo.", file=sys.stderr)
+        return 2
     for chave, r in resultados.items():
         completo = {**r, **metricas.avaliar(verdade, r["previsoes"])}  # recalcula aqui, com o mesmo código
         destino = Path(args.pasta) / ARQUIVOS.get(chave, f"{chave}.json")
