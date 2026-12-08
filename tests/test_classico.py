@@ -20,3 +20,10 @@ def test_rodar_preve_e_devolve_extras():
 def test_rodar_com_teste_vazio_nao_divide_por_zero():
     previsoes, extras = classico.rodar(TREINO, [])
     assert previsoes == [] and extras["ms_por_exemplo"] == 0.0
+
+
+def test_zeroshot_sem_indices_nao_divide_por_zero():
+    from finetune_atendimento import zeroshot
+
+    previsoes, extras = zeroshot.rodar(TREINO, ["cartao", "saldo"], [])
+    assert previsoes == [] and extras["ms_por_exemplo"] == 0.0

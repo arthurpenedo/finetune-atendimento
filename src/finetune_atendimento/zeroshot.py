@@ -63,6 +63,6 @@ def rodar(teste: list[Exemplo], rotulos: list[str], indices: list[int], modelo: 
         previsoes.append(rotulo)
         if progresso:
             progresso(n, len(indices))
-    ms = (time.perf_counter() - inicio) * 1000 / len(indices)
+    ms = (time.perf_counter() - inicio) * 1000 / len(indices) if indices else 0.0  # sem ZeroDivisionError
     return previsoes, {"parametros": f"{modelo} (3 bilhões), sem treino", "ms_por_exemplo": round(ms, 1),
                        "respostas_fora_da_lista": fora, "tamanho_mb": 1900, "segundos_treino": 0}
