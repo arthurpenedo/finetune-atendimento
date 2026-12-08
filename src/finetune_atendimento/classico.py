@@ -35,8 +35,8 @@ def rodar(treino: list[Exemplo], teste: list[Exemplo]) -> tuple[list[str], dict]
     segundos_treino = time.perf_counter() - inicio
 
     inicio = time.perf_counter()
-    previsoes = [str(p) for p in modelo.predict([e.frase for e in teste])]
-    ms = (time.perf_counter() - inicio) * 1000 / len(teste)
+    previsoes = [str(p) for p in modelo.predict([e.frase for e in teste])] if teste else []  # sklearn recusa lista vazia
+    ms = (time.perf_counter() - inicio) * 1000 / len(teste) if teste else 0.0  # sem ZeroDivisionError
     extras = {
         "parametros": "TF-IDF + regressão logística",
         "segundos_treino": round(segundos_treino, 1),
