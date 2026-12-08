@@ -15,7 +15,9 @@ def avaliar(verdade: list[str], previsto: list[str | None]) -> dict:
     """Acurácia, F1 macro (média simples entre as 77 classes, que pune errar as classes raras),
     F1 por classe e os pares de intenção mais confundidos."""
     if len(verdade) != len(previsto):
-        raise ValueError("tamanhos diferentes")
+        raise ValueError(f"verdade ({len(verdade)}) e previsto ({len(previsto)}) têm tamanhos diferentes")
+    if not verdade:
+        raise ValueError("sem exemplos para avaliar")
     classes = sorted(set(verdade))
     vp, fp, fn = Counter(), Counter(), Counter()
     confusoes: Counter = Counter()

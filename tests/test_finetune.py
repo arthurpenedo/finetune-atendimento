@@ -168,3 +168,8 @@ def test_zeroshot_por_classe_menor_que_um_da_erro_claro(valor, tmp_path, capsys)
     assert main(["--pasta", str(tmp_path), "zeroshot", "--por-classe", valor]) == 2
     assert "--por-classe precisa ser 1 ou mais" in capsys.readouterr().err
     assert not list(tmp_path.iterdir())
+
+
+def test_metricas_sem_exemplos_levanta_valueerror():
+    with pytest.raises(ValueError, match="sem exemplos"):
+        metricas.avaliar([], [])
