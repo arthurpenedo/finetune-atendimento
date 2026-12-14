@@ -112,6 +112,9 @@ def _relatorio(args: argparse.Namespace) -> int:
     if Path(args.html).is_dir():
         print(f"--html precisa ser um arquivo .html, mas {args.html} é uma pasta.", file=sys.stderr)
         return 2
+    if any(q.is_file() for q in Path(args.html).parents):  # senão só falharia depois de ler os resultados
+        print(f"--html {args.html} fica dentro de um arquivo, não de uma pasta.", file=sys.stderr)
+        return 2
     if not Path(args.pasta).is_dir():
         print(f"Pasta de resultados não encontrada: {args.pasta}", file=sys.stderr)
         return 2
