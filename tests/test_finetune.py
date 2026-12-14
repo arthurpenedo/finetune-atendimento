@@ -173,3 +173,13 @@ def test_zeroshot_por_classe_menor_que_um_da_erro_claro(valor, tmp_path, capsys)
 def test_metricas_sem_exemplos_levanta_valueerror():
     with pytest.raises(ValueError, match="sem exemplos"):
         metricas.avaliar([], [])
+
+
+def test_relatorio_com_html_dentro_de_arquivo_da_erro_claro(tmp_path, capsys, monkeypatch):
+    from finetune_atendimento import cli
+
+    monkeypatch.setattr(cli, "_teste_e_rotulos", lambda: (TESTE, TESTE, ["a", "b", "c"]))
+    arquivo = tmp_path / "r.html"
+    arquivo.write_text("x", encoding="utf-8")
+    assert main(["--pasta", str(tmp_path), "relatorio", "--html", str(arquivo / "sub.html")]) == 2
+    assert "dentro de um arquivo" in capsys.readouterr().err
