@@ -21,7 +21,7 @@ finetune-atendimento embeddings                  # precisa do extra: pip install
 finetune-atendimento zeroshot --modelo qwen2.5:3b --por-classe 5   # precisa do Ollama rodando
 finetune-atendimento importar-colab arquivo.txt  # importa a linha INICIO...FIM do notebook do Colab
 finetune-atendimento relatorio --html site/index.html
-python -m pytest -q                              # 8 testes
+python -m pytest -q                              # 20 testes
 ```
 
 O fine-tuning (BERTimbau e Qwen com LoRA) roda em `notebooks/finetune_colab.ipynb` na GPU gratuita do Colab.
