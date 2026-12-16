@@ -14,6 +14,8 @@ As outras abordagens (embeddings, zero-shot no Ollama, BERTimbau e Qwen+LoRA no 
 
 ## Como rodar
 
+Para ver a versão instalada: `finetune-atendimento --version`.
+
 ```bash
 pip install -e ".[dev]"
 finetune-atendimento classico                    # baixa os dados na 1ª vez, treina e salva resultados/classico.json
