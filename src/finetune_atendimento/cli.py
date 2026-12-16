@@ -10,7 +10,7 @@ import sys
 import zlib
 from pathlib import Path
 
-from . import dados, metricas
+from . import __version__, dados, metricas
 
 ARQUIVOS = {"bertimbau": "bertimbau.json", "qwen_lora": "qwen_lora.json"}
 
@@ -141,6 +141,7 @@ def _relatorio(args: argparse.Namespace) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="finetune-atendimento")
+    parser.add_argument("--version", action="version", version=f"finetune-atendimento {__version__}")
     parser.add_argument("--pasta", default="resultados")
     sub = parser.add_subparsers(dest="comando", required=True)
     for nome, func, onde in (("classico", _classico, "CPU"), ("embeddings", _embeddings, "CPU")):
