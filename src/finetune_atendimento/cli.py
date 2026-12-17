@@ -122,7 +122,7 @@ def _relatorio(args: argparse.Namespace) -> int:
     execucoes = []
     for p in sorted(Path(args.pasta).glob("*.json")):
         try:
-            execucao = json.loads(p.read_text(encoding="utf-8"))
+            execucao = json.loads(p.read_text(encoding="utf-8-sig"))
         except (ValueError, RecursionError):
             print(f"{p} não é um JSON válido; apague ou refaça esse resultado.", file=sys.stderr)
             return 2

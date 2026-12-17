@@ -138,6 +138,16 @@ def test_importar_colab_com_entrada_ruim_da_erro_claro(tmp_path, capsys):
     assert "UTF-8" in capsys.readouterr().err
 
 
+def test_relatorio_le_resultado_salvo_com_bom(tmp_path, capsys, monkeypatch):
+    from finetune_atendimento import cli
+
+    monkeypatch.setattr(cli, "_teste_e_rotulos", lambda: (TESTE, TESTE, ["a", "b", "c"]))
+    (tmp_path / "bom.json").write_bytes(b"\xef\xbb\xbf{}")  # Bloco de Notas grava assim
+    assert main(["--pasta", str(tmp_path), "relatorio", "--html", str(tmp_path / "r.html")]) == 2
+    erro = capsys.readouterr().err
+    assert "não é um JSON válido" not in erro and "falta `abordagem`" in erro
+
+
 def test_relatorio_com_pasta_ausente_html_em_pasta_ou_json_ruim_da_erro_claro(tmp_path, capsys, monkeypatch):
     from finetune_atendimento import cli
 
