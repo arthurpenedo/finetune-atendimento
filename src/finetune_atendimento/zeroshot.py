@@ -37,7 +37,8 @@ def amostra_estratificada(teste: list[Exemplo], por_classe: int = 5, semente: in
 
 def normalizar_resposta(resposta: str, rotulos: list[str]) -> tuple[str | None, bool]:
     """(rótulo, estava_na_lista). Tenta o nome exato; senão, o mais parecido acima de 0,75."""
-    limpa = resposta.strip().strip("`'\".").split("\n")[0].strip().lower().replace(" ", "_")
+    primeira = resposta.strip().split("\n")[0]
+    limpa = primeira.strip().strip("`'\".").strip().lower().replace(" ", "_")
     if limpa in rotulos:
         return limpa, True
     parecidos = difflib.get_close_matches(limpa, rotulos, n=1, cutoff=0.75)
